@@ -40,6 +40,15 @@
   <img src="docs/demo-diff.png" alt="Diff output example">
 </p>
 
+<!-- goforj:navigation:start -->
+<p align="center">
+  <a href="#basic-usage">Usage</a> ·
+  <a href="#diff-usage">Diff</a> ·
+  <a href="#runnable-examples-directory">Examples</a> ·
+  <a href="#api-index">API</a>
+</p>
+<!-- goforj:navigation:end -->
+
 ## Feature Comparison: `godump` vs `go-spew` vs `pp`
 
 | **Feature**                                                            | **godump** | **go-spew** | **pp** |
