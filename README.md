@@ -24,30 +24,71 @@
     Inspired by Symfony's VarDumper which is used in Laravel's tools like <code>dump()</code> and <code>dd()</code>.
 </p>
 
-<p align="center">
-<strong>Terminal Output Example (Kitchen Sink)</strong><br>
-  <img src="docs/demo-terminal-2.png" alt="Terminal output example kitchen sink">
-</p>
-
-<p align="center">
-<strong>HTML Output Example</strong><br>
-  <img src="docs/demo-html.png" alt="HTML output example">
-</p>
-
-
-<p align="center">
-<strong>godump.Diff(a,b) Output Example</strong><br>
-  <img src="docs/demo-diff.png" alt="Diff output example">
-</p>
-
 <!-- goforj:navigation:start -->
 <p align="center">
-  <a href="#basic-usage">Usage</a> ·
+  <a href="#quick-start">Quick Start</a> ·
   <a href="#diff-usage">Diff</a> ·
   <a href="#runnable-examples-directory">Examples</a> ·
   <a href="#api-index">API</a>
 </p>
 <!-- goforj:navigation:end -->
+
+## Quick Start
+
+<a id="installation"></a>
+
+```bash
+go get github.com/goforj/godump
+```
+
+<a id="basic-usage"></a>
+
+```go
+type Profile struct {
+	Age   int
+	Email string
+}
+
+type User struct {
+	Name    string
+	Profile Profile
+}
+
+godump.Dump(User{
+	Name: "Alice",
+	Profile: Profile{
+		Age:   30,
+		Email: "alice@example.com",
+	},
+})
+// Output:
+// #main.User {
+//   +Name    => "Alice" #string
+//   +Profile => #main.Profile {
+//     +Age   => 30 #int
+//     +Email => "alice@example.com" #string
+//   }
+// }
+```
+
+[View the runnable example](./examples/basic/main.go)
+
+## Screenshots
+
+<p align="center">
+<strong>Terminal output</strong><br>
+  <img src="docs/demo-terminal-2.png" alt="Terminal output example kitchen sink">
+</p>
+
+<p align="center">
+<strong>HTML output</strong><br>
+  <img src="docs/demo-html.png" alt="HTML output example">
+</p>
+
+<p align="center">
+<strong>Diff output</strong><br>
+  <img src="docs/demo-diff.png" alt="Diff output example">
+</p>
 
 ## Feature Comparison: `godump` vs `go-spew` vs `pp`
 
@@ -76,24 +117,6 @@
 | **HTML / Web UI debugging support**                                     | ✓          | -           | -      |
 
 If you'd like to suggest improvements or additional comparisons, feel free to open an issue or PR.
-
-## Installation
-
-```bash
-go get github.com/goforj/godump
-````
-
-## Basic Usage
-
-<p> <a href="./examples/basic/main.go"><strong>View Full Runnable Example →</strong></a> </p>
-
-```go
-type User struct { Name string }
-godump.Dump(User{Name: "Alice"})
-// #main.User {
-//    +Name => "Alice" #string
-// }	
-```
 
 ## Extended Usage (Snippets)
 
