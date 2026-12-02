@@ -3,40 +3,18 @@
 
 package main
 
-import (
-	"github.com/goforj/godump"
-)
+import "github.com/goforj/godump"
 
-// Profile holds the account details shown in the dump.
-type Profile struct {
-	Age   int
-	Email string
-}
-
-// User includes a nested profile so the dump can show its structure.
+// User is the value inspected by the example.
 type User struct {
-	Name    string
-	Profile Profile
+	Name string
 }
 
-// main demonstrates basic dumping.
+// main dumps a user with its field names and types.
 func main() {
-	user := User{
-		Name: "Alice",
-		Profile: Profile{
-			Age:   30,
-			Email: "alice@example.com",
-		},
-	}
-
-	// Dump expands nested values and prints each field with its type.
-	godump.Dump(user)
+	godump.Dump(User{Name: "Alice"})
 	// Output:
 	// #main.User {
-	//   +Name    => "Alice" #string
-	//   +Profile => #main.Profile {
-	//     +Age   => 30 #int
-	//     +Email => "alice@example.com" #string
-	//   }
+	//   +Name => "Alice" #string
 	// }
 }
