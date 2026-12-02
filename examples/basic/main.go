@@ -7,11 +7,13 @@ import (
 	"github.com/goforj/godump"
 )
 
+// Profile holds the account details shown in the dump.
 type Profile struct {
 	Age   int
 	Email string
 }
 
+// User includes a nested profile so the dump can show its structure.
 type User struct {
 	Name    string
 	Profile Profile
@@ -27,13 +29,14 @@ func main() {
 		},
 	}
 
-	// Pretty-print to stdout
+	// Dump expands nested values and prints each field with its type.
 	godump.Dump(user)
+	// Output:
 	// #main.User {
-	//  +Name    => "Alice" #string
-	//  +Profile => #main.Profile {
-	//    +Age   => 30 #int
-	//    +Email => "alice@example.com" #string
-	//  }
+	//   +Name    => "Alice" #string
+	//   +Profile => #main.Profile {
+	//     +Age   => 30 #int
+	//     +Email => "alice@example.com" #string
+	//   }
 	// }
 }
