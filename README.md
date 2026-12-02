@@ -86,14 +86,30 @@ go get github.com/goforj/godump
 ## Basic Usage
 
 ```go
-type User struct {
-	Name string
+type Profile struct {
+	Age   int
+	Email string
 }
 
-godump.Dump(User{Name: "Alice"})
+type User struct {
+	Name    string
+	Profile Profile
+}
+
+godump.Dump(User{
+	Name: "Alice",
+	Profile: Profile{
+		Age:   30,
+		Email: "alice@example.com",
+	},
+})
 // Output:
 // #main.User {
-//   +Name => "Alice" #string
+//   +Name    => "Alice" #string
+//   +Profile => #main.Profile {
+//     +Age   => 30 #int
+//     +Email => "alice@example.com" #string
+//   }
 // }
 ```
 
