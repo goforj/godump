@@ -24,66 +24,24 @@
     Inspired by Symfony's VarDumper which is used in Laravel's tools like <code>dump()</code> and <code>dd()</code>.
 </p>
 
-<p align="center">
-<strong>Terminal Output Example (Kitchen Sink)</strong><br>
-  <img src="docs/demo-terminal-2.png" alt="Terminal output example kitchen sink">
-</p>
-
-<p align="center">
-<strong>HTML Output Example</strong><br>
-  <img src="docs/demo-html.png" alt="HTML output example">
-</p>
-
-
-<p align="center">
-<strong>godump.Diff(a,b) Output Example</strong><br>
-  <img src="docs/demo-diff.png" alt="Diff output example">
-</p>
-
 <!-- goforj:navigation:start -->
 <p align="center">
-  <a href="#basic-usage">Usage</a> ·
+  <a href="#quick-start">Quick Start</a> ·
   <a href="#diff-usage">Diff</a> ·
   <a href="#runnable-examples-directory">Examples</a> ·
   <a href="#api-index">API</a>
 </p>
 <!-- goforj:navigation:end -->
 
-## Feature Comparison: `godump` vs `go-spew` vs `pp`
+## Quick Start
 
-| **Feature**                                                            | **godump** | **go-spew** | **pp** |
-|-----------------------------------------------------------------------:|:----------:|:-----------:|:------:|
-| **Zero dependencies**                                                   | ✓          | -           | -      |
-| **Colorized terminal output**                                           | ✓          | ✓           | ✓      |
-| **HTML output**                                                         | ✓          | -           | -      |
-| **JSON output helpers** (`DumpJSON`, `DumpJSONStr`)                     | ✓          | -           | -      |
-| **Diff output helpers** (`Diff`, `DiffStr`)                             | ✓          | -           | -      |
-| **Diff HTML output** (`DiffHTML`)                                       | ✓          | -           | -      |
-| **Dump to `io.Writer`**                                                 | ✓          | ✓           | ✓      |
-| **Shows file + line number of dump call**                               | ✓          | -           | -      |
-| **Cyclic reference detection**                                          | ✓          | ~           | -      |
-| **Handles unexported struct fields**                                    | ✓          | ✓           | ✓      |
-| **Visibility markers** (`+` / `-`)                                      | ✓          | -           | -      |
-| **Max depth control**                                                   | ✓          | -           | -      |
-| **Max items (slice/map truncation)**                                    | ✓          | -           | -      |
-| **Max string length truncation**                                        | ✓          | -           | -      |
-| **Dump & Die** (`dd()` equivalent)                                      | ✓          | -           | -      |
-| **Control character escaping**                                          | ✓          | ~           | ~      |
-| **Supports structs, maps, slices, pointers, interfaces**                | ✓          | ✓           | ✓      |
-| **Pretty type name rendering** (`#package.Type`)                        | ✓          | -           | -      |
-| **Builder-style configuration API**                                     | ✓          | -           | -      |
-| **Test-friendly string output** (`DumpStr`, `DiffStr`, `DumpJSONStr`) | ✓          | ✓           | ✓      |
-| **HTML / Web UI debugging support**                                     | ✓          | -           | -      |
-
-If you'd like to suggest improvements or additional comparisons, feel free to open an issue or PR.
-
-## Installation
+<a id="installation"></a>
 
 ```bash
 go get github.com/goforj/godump
-````
+```
 
-## Basic Usage
+<a id="basic-usage"></a>
 
 ```go
 type Profile struct {
@@ -114,6 +72,51 @@ godump.Dump(User{
 ```
 
 [View the runnable example](./examples/basic/main.go)
+
+## Screenshots
+
+<p align="center">
+<strong>Terminal output</strong><br>
+  <img src="docs/demo-terminal-2.png" alt="Terminal output example kitchen sink">
+</p>
+
+<p align="center">
+<strong>HTML output</strong><br>
+  <img src="docs/demo-html.png" alt="HTML output example">
+</p>
+
+<p align="center">
+<strong>Diff output</strong><br>
+  <img src="docs/demo-diff.png" alt="Diff output example">
+</p>
+
+## Feature Comparison: `godump` vs `go-spew` vs `pp`
+
+| **Feature**                                                            | **godump** | **go-spew** | **pp** |
+|-----------------------------------------------------------------------:|:----------:|:-----------:|:------:|
+| **Zero dependencies**                                                   | ✓          | -           | -      |
+| **Colorized terminal output**                                           | ✓          | ✓           | ✓      |
+| **HTML output**                                                         | ✓          | -           | -      |
+| **JSON output helpers** (`DumpJSON`, `DumpJSONStr`)                     | ✓          | -           | -      |
+| **Diff output helpers** (`Diff`, `DiffStr`)                             | ✓          | -           | -      |
+| **Diff HTML output** (`DiffHTML`)                                       | ✓          | -           | -      |
+| **Dump to `io.Writer`**                                                 | ✓          | ✓           | ✓      |
+| **Shows file + line number of dump call**                               | ✓          | -           | -      |
+| **Cyclic reference detection**                                          | ✓          | ~           | -      |
+| **Handles unexported struct fields**                                    | ✓          | ✓           | ✓      |
+| **Visibility markers** (`+` / `-`)                                      | ✓          | -           | -      |
+| **Max depth control**                                                   | ✓          | -           | -      |
+| **Max items (slice/map truncation)**                                    | ✓          | -           | -      |
+| **Max string length truncation**                                        | ✓          | -           | -      |
+| **Dump & Die** (`dd()` equivalent)                                      | ✓          | -           | -      |
+| **Control character escaping**                                          | ✓          | ~           | ~      |
+| **Supports structs, maps, slices, pointers, interfaces**                | ✓          | ✓           | ✓      |
+| **Pretty type name rendering** (`#package.Type`)                        | ✓          | -           | -      |
+| **Builder-style configuration API**                                     | ✓          | -           | -      |
+| **Test-friendly string output** (`DumpStr`, `DiffStr`, `DumpJSONStr`) | ✓          | ✓           | ✓      |
+| **HTML / Web UI debugging support**                                     | ✓          | -           | -      |
+
+If you'd like to suggest improvements or additional comparisons, feel free to open an issue or PR.
 
 ## Extended Usage (Snippets)
 
