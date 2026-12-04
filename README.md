@@ -194,16 +194,16 @@ This guarantees all examples are valid, up-to-date, and remain functional as the
 
 ### Location Header
 
-```go
+```text
 <#dump // main.go:26
-````
+```
 
 * The first line shows the **file and line number** where `godump.Dump()` was invoked.
 * Helpful for finding where the dump happened during debugging.
 
 ### Type Names
 
-```go
+```text
 #main.User
 ```
 
@@ -211,7 +211,7 @@ This guarantees all examples are valid, up-to-date, and remain functional as the
 
 ### Visibility Markers
 
-```go
+```text
   +Name => "Alice"
   -secret  => "..."
 ```
@@ -223,7 +223,7 @@ This guarantees all examples are valid, up-to-date, and remain functional as the
 
 If a pointer has already been printed:
 
-```go
+```text
 ↩︎ &1
 ```
 
@@ -232,7 +232,7 @@ If a pointer has already been printed:
 
 ### Slices and Maps
 
-```go
+```text
   0 => "value"
   a => 1
 ```
