@@ -26,7 +26,6 @@ func main() {
 			Email: "alice@example.com",
 		},
 	})
-	// Output:
 	// #main.User {
 	//   +Name    => "Alice" #string
 	//   +Profile => #main.Profile {
