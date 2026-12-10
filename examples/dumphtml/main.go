@@ -5,7 +5,7 @@ package main
 
 import (
 	"fmt"
-	"github.com/goforj/godump"
+	"goforj.dev/godump"
 )
 
 func main() {

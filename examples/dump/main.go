@@ -3,7 +3,7 @@
 
 package main
 
-import "github.com/goforj/godump"
+import "goforj.dev/godump"
 
 func main() {
 	// Dump prints the values to stdout with colorized output.

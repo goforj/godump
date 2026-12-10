@@ -3,7 +3,7 @@
 
 package main
 
-import "github.com/goforj/godump"
+import "goforj.dev/godump"
 
 func main() {
 	// WithRedactMatchMode sets how field names are matched for WithRedactFields.

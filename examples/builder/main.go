@@ -8,7 +8,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/goforj/godump"
+	"goforj.dev/godump"
 )
 
 type Profile struct {

@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/goforj/godump"
+	"goforj.dev/godump"
 )
 
 type FriendlyDuration time.Duration

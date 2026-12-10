@@ -1,7 +1,7 @@
-module github.com/goforj/godump/examples
+module goforj.dev/godump/examples
 
 go 1.18
 
-replace github.com/goforj/godump => ../
+replace goforj.dev/godump => ../
 
-require github.com/goforj/godump v0.0.0-00010101000000-000000000000
+require goforj.dev/godump v1.11.0

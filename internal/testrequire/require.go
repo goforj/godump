@@ -3,7 +3,7 @@ package testrequire
 import (
 	"testing"
 
-	assert "github.com/goforj/godump/internal/testassert"
+	assert "goforj.dev/godump/internal/testassert"
 )
 
 // True fails the test immediately if value is false.

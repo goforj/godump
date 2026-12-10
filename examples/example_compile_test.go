@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	_ "github.com/goforj/godump"
+	_ "goforj.dev/godump"
 )
 
 var errGoBuildFailed = errors.New("go build failed")
