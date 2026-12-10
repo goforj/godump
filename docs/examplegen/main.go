@@ -391,7 +391,7 @@ func writeMain(base string, fd *FuncDoc, importPath string) error {
 		{token: "redis.", path: "github.com/redis/go-redis/v9"},
 		{token: "time.", path: "time"},
 		{token: "gocron", path: "github.com/go-co-op/gocron/v2"},
-		{token: "scheduler", path: "github.com/goforj/scheduler"},
+		{token: "scheduler", path: "goforj.dev/scheduler/v2"},
 		{token: "filepath.", path: "path/filepath"},
 		{token: "godump.", path: "goforj.dev/godump"},
 		{token: "rand.", path: "crypto/rand"},
