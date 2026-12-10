@@ -3,7 +3,7 @@
 
 package main
 
-import "github.com/goforj/godump"
+import "goforj.dev/godump"
 
 func main() {
 	// WithOnlyFields limits struct output to fields that match the provided names.

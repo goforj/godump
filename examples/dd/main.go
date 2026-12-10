@@ -3,7 +3,7 @@
 
 package main
 
-import "github.com/goforj/godump"
+import "goforj.dev/godump"
 
 func main() {
 	// Dd is a debug function that prints the values and exits the program.

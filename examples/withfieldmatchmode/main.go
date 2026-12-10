@@ -3,7 +3,7 @@
 
 package main
 
-import "github.com/goforj/godump"
+import "goforj.dev/godump"
 
 func main() {
 	// WithFieldMatchMode sets how field names are matched for WithExcludeFields.

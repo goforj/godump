@@ -145,7 +145,7 @@ formatters:
       sections:
         - standard
         - default
-        - prefix(github.com/goforj/godump)
+        - prefix(goforj.dev/godump)
 
   exclusions:
     paths:

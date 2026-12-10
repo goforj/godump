@@ -393,7 +393,7 @@ func writeMain(base string, fd *FuncDoc, importPath string) error {
 		{token: "gocron", path: "github.com/go-co-op/gocron/v2"},
 		{token: "scheduler", path: "github.com/goforj/scheduler"},
 		{token: "filepath.", path: "path/filepath"},
-		{token: "godump.", path: "github.com/goforj/godump"},
+		{token: "godump.", path: "goforj.dev/godump"},
 		{token: "rand.", path: "crypto/rand"},
 		{token: "base64.", path: "encoding/base64"},
 	}

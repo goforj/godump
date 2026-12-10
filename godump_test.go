@@ -14,8 +14,8 @@ import (
 	"time"
 	"unsafe"
 
-	assert "github.com/goforj/godump/internal/testassert"
-	require "github.com/goforj/godump/internal/testrequire"
+	assert "goforj.dev/godump/internal/testassert"
+	require "goforj.dev/godump/internal/testrequire"
 )
 
 func newDumperT(t *testing.T, opts ...Option) *Dumper {

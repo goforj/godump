@@ -3,7 +3,7 @@
 
 package main
 
-import "github.com/goforj/godump"
+import "goforj.dev/godump"
 
 // Profile holds the account details nested in a user.
 type Profile struct {

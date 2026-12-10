@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	assert "github.com/goforj/godump/internal/testassert"
+	assert "goforj.dev/godump/internal/testassert"
 )
 
 func TestDiffStrTypeMismatch(t *testing.T) {

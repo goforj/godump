@@ -4,7 +4,7 @@
 package main
 
 import (
-	"github.com/goforj/godump"
+	"goforj.dev/godump"
 	"time"
 )
 

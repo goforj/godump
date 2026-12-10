@@ -1,3 +1,3 @@
-module github.com/goforj/godump
+module goforj.dev/godump
 
 go 1.18

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-    <a href="https://pkg.go.dev/github.com/goforj/godump"><img src="https://pkg.go.dev/badge/github.com/goforj/godump.svg" alt="Go Reference"></a>
+    <a href="https://pkg.go.dev/goforj.dev/godump"><img src="https://pkg.go.dev/badge/goforj.dev/godump.svg" alt="Go Reference"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a>
     <a href="https://github.com/goforj/godump/actions"><img src="https://github.com/goforj/godump/actions/workflows/test.yml/badge.svg" alt="Go Test"></a>
     <a href="https://golang.org"><img src="https://img.shields.io/badge/go-1.18+-blue?logo=go" alt="Go version"></a>
@@ -38,7 +38,7 @@
 <a id="installation"></a>
 
 ```bash
-go get github.com/goforj/godump
+go get goforj.dev/godump
 ```
 
 <a id="basic-usage"></a>
