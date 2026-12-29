@@ -1649,3 +1649,21 @@ func TestShouldTruncateAtDepth(t *testing.T) {
 		})
 	}
 }
+
+// TestRecursiveContainerTypes covers finite values whose type refers to itself.
+func TestRecursiveContainerTypes(t *testing.T) {
+	type tree map[string]tree
+	type list []list
+	for _, tc := range []struct {
+		input any
+		label string
+	}{
+		{tree{"leaf": nil}, "godump.tree"},
+		{list{nil}, "godump.list"},
+		{[]*tree{nil}, "[]*godump.tree"},
+	} {
+		if out := dumpStrT(t, tc.input); !strings.Contains(out, tc.label) || !strings.Contains(out, "(nil)") {
+			t.Errorf("expected %s and a nil leaf in %q", tc.label, out)
+		}
+	}
+}

@@ -946,19 +946,9 @@ func (d *Dumper) writeDump(w io.Writer, state *dumpState, vs ...any) {
 	}
 }
 
+// getTypeString lets reflect stop at named types, including recursive containers.
 func (d *Dumper) getTypeString(t reflect.Type) string {
-	switch t.Kind() {
-	case reflect.Map:
-		return fmt.Sprintf("map[%s]%s", d.getTypeString(t.Key()), d.getTypeString(t.Elem()))
-	case reflect.Slice:
-		return fmt.Sprintf("[]%s", d.getTypeString(t.Elem()))
-	case reflect.Array:
-		return fmt.Sprintf("[%d]%s", t.Len(), d.getTypeString(t.Elem()))
-	case reflect.Ptr:
-		return fmt.Sprintf("*%s", d.getTypeString(t.Elem()))
-	default:
-		return t.String()
-	}
+	return t.String()
 }
 
 func (d *Dumper) printValue(w io.Writer, v reflect.Value, indent int, state *dumpState) {
