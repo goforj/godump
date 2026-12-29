@@ -1658,12 +1658,24 @@ func TestRecursiveContainerTypes(t *testing.T) {
 		input any
 		label string
 	}{
-		{tree{"leaf": nil}, "godump.tree"},
-		{list{nil}, "godump.list"},
-		{[]*tree{nil}, "[]*godump.tree"},
+		{tree{"leaf": nil}, "map[string]godump.tree"},
+		{list{nil}, "[]godump.list"},
+		{[]*tree{nil}, "[]*map[string]godump.tree"},
 	} {
 		if out := dumpStrT(t, tc.input); !strings.Contains(out, tc.label) || !strings.Contains(out, "(nil)") {
 			t.Errorf("expected %s and a nil leaf in %q", tc.label, out)
 		}
+	}
+}
+
+func TestNamedContainerLabels(t *testing.T) {
+	type UserIDs []int
+	if out := dumpStrT(t, UserIDs{}); !strings.Contains(out, "#[]int") {
+		t.Errorf("expected element type in %q", out)
+	}
+	type ID int
+	type IDPtr *ID
+	if out := dumpStrT(t, map[IDPtr]IDPtr{}); !strings.Contains(out, "#map[*godump.ID]*godump.ID") {
+		t.Errorf("expected both key and value types to expand in %q", out)
 	}
 }
