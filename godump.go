@@ -947,10 +947,17 @@ func (d *Dumper) writeDump(w io.Writer, state *dumpState, vs ...any) {
 }
 
 func (d *Dumper) getTypeString(t reflect.Type) string {
-	return expandType(t, nil)
+	var path [8]reflect.Type
+	return expandType(t, path[:0])
 }
 
 func expandType(t reflect.Type, path []reflect.Type) string {
+	switch t.Kind() {
+	case reflect.Map, reflect.Slice, reflect.Array, reflect.Ptr:
+		// Only containers and pointers need cycle tracking.
+	default:
+		return t.String()
+	}
 	// Only a named type can close a cycle. Sibling branches may reuse it.
 	if t.Name() != "" {
 		for _, parent := range path {
