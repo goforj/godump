@@ -947,15 +947,35 @@ func (d *Dumper) writeDump(w io.Writer, state *dumpState, vs ...any) {
 }
 
 func (d *Dumper) getTypeString(t reflect.Type) string {
+	var path [8]reflect.Type
+	return expandType(t, path[:0])
+}
+
+func expandType(t reflect.Type, path []reflect.Type) string {
+	switch t.Kind() {
+	case reflect.Map, reflect.Slice, reflect.Array, reflect.Ptr:
+		// Only containers and pointers need cycle tracking.
+	default:
+		return t.String()
+	}
+	// Only a named type can close a cycle. Sibling branches may reuse it.
+	if t.Name() != "" {
+		for _, parent := range path {
+			if t == parent {
+				return t.String()
+			}
+		}
+		path = append(path, t)
+	}
 	switch t.Kind() {
 	case reflect.Map:
-		return fmt.Sprintf("map[%s]%s", d.getTypeString(t.Key()), d.getTypeString(t.Elem()))
+		return fmt.Sprintf("map[%s]%s", expandType(t.Key(), path), expandType(t.Elem(), path))
 	case reflect.Slice:
-		return fmt.Sprintf("[]%s", d.getTypeString(t.Elem()))
+		return fmt.Sprintf("[]%s", expandType(t.Elem(), path))
 	case reflect.Array:
-		return fmt.Sprintf("[%d]%s", t.Len(), d.getTypeString(t.Elem()))
+		return fmt.Sprintf("[%d]%s", t.Len(), expandType(t.Elem(), path))
 	case reflect.Ptr:
-		return fmt.Sprintf("*%s", d.getTypeString(t.Elem()))
+		return fmt.Sprintf("*%s", expandType(t.Elem(), path))
 	default:
 		return t.String()
 	}

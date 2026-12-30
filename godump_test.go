@@ -1649,3 +1649,51 @@ func TestShouldTruncateAtDepth(t *testing.T) {
 		})
 	}
 }
+
+// TestRecursiveContainerTypes covers finite values whose type refers to itself.
+func TestRecursiveContainerTypes(t *testing.T) {
+	type tree map[string]tree
+	type list []list
+	for _, tc := range []struct {
+		input any
+		label string
+	}{
+		{tree{"leaf": nil}, "map[string]godump.tree"},
+		{list{nil}, "[]godump.list"},
+		{[]*tree{nil}, "[]*map[string]godump.tree"},
+	} {
+		if out := dumpStrT(t, tc.input); !strings.Contains(out, tc.label) || !strings.Contains(out, "(nil)") {
+			t.Errorf("expected %s and a nil leaf in %q", tc.label, out)
+		}
+	}
+}
+
+func TestNamedContainerLabels(t *testing.T) {
+	type ID int
+	type IDPtr *ID
+	type IDs []int
+	type Index map[string]ID
+	type Pair [2]ID
+	type User struct{}
+
+	typed := newDumperT(t, WithoutHeader(), WithoutColor())
+	plain := newDumperT(t, WithoutHeader(), WithoutColor(), WithoutTypes())
+	for _, tc := range []struct {
+		input        any
+		typed, plain string
+	}{
+		{IDs{}, "#[]int [\n]\n", "[\n]\n"},
+		{IDs(nil), "[]int(nil)\n", "(nil)\n"},
+		{[]*IDs{nil}, "#[]*[]int [\n  0 => *[]int(nil)\n]\n", "[\n  0 => (nil)\n]\n"},
+		{[]**User{}, "#[]**godump.User [\n]\n", "[\n]\n"},
+		{Index{}, "#map[string]godump.ID {\n}\n", "{\n}\n"},
+		{map[string]int(nil), "map[string]int(nil)\n", "(nil)\n"},
+		{map[string][2]ID{}, "#map[string][2]godump.ID {\n}\n", "{\n}\n"},
+		{map[IDPtr]IDPtr{}, "#map[*godump.ID]*godump.ID {\n}\n", "{\n}\n"},
+		{Pair{}, "#[2]godump.ID [\n  0 => 0 #godump.ID\n  1 => 0 #godump.ID\n]\n", "[\n  0 => 0\n  1 => 0\n]\n"},
+		{[2]int{}, "#[2]int [\n  0 => 0 #int\n  1 => 0 #int\n]\n", "[\n  0 => 0\n  1 => 0\n]\n"},
+	} {
+		assert.Equal(t, tc.typed, typed.DumpStr(tc.input))
+		assert.Equal(t, tc.plain, plain.DumpStr(tc.input))
+	}
+}
