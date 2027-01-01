@@ -23,7 +23,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: arnested/go-version-action@2333ba8d3a6cf7c71cc00a2a6d1c356aef9aa304 # v2
+      - uses: arnested/go-version-action@e6ce5a53395a1a675a61bf66005d3531c025a654 # v2
         id: versions
         with:
           unstable: true # this includes the future -rc versions
