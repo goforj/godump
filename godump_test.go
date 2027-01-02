@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"reflect"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -747,34 +749,89 @@ func TestCustomMaxDepthTruncation(t *testing.T) {
 
 func TestMapKeyOrder(t *testing.T) {
 	type point struct{ X, Y int }
+	type pair struct {
+		a any
+		b [2]string
+	}
+	sameName := func() any {
+		type point struct{ X, Y int }
+		return point{1, 1}
+	}()
+	ptrs := new([2]int)
+	nan := math.NaN()
 
 	tests := []struct {
 		name  string
 		value any
 		want  string
 	}{
-		{"string", map[string]bool{"d": true, "b": true, "a": true, "c": true}, "a b c d"},
-		{"int", map[int]bool{10: true, 9: true, -1: true, 100: true}, "-1 9 10 100"},
-		{"uint", map[uint8]bool{10: true, 9: true, 0: true, 100: true}, "0 9 10 100"},
-		{"float", map[float64]bool{10: true, 9.5: true, -1: true, 100: true}, "-1 9.5 10 100"},
-		{"struct", map[point]bool{{2, 1}: true, {1, 2}: true, {1, 1}: true}, "{1 1} {1 2} {2 1}"},
-		{"interface", map[any]bool{"b": true, 1: true, "1": true, "a": true}, "1 1 a b"},
+		{"string", map[string]int{"d": 4, "b": 2, "a": 1, "c": 3}, "a=1 b=2 c=3 d=4"},
+		{"bool", map[bool]int{true: 2, false: 1}, "false=1 true=2"},
+		{"int", map[int]int{10: 3, 9: 2, -1: 1, 100: 4}, "-1=1 9=2 10=3 100=4"},
+		{"uint", map[uint8]int{10: 3, 9: 2, 0: 1, 100: 4}, "0=1 9=2 10=3 100=4"},
+		{"float", map[float64]int{10: 3, 9.5: 2, -1: 1, 100: 4}, "-1=1 9.5=2 10=3 100=4"},
+		// A value can't be looked up by a NaN key.
+		{"NaN", map[float64]int{2: 2, nan: 0, 1: 1, 3: 3}, "NaN=<invalid> 1=1 2=2 3=3"},
+		{"NaN in equal structs", map[struct{ f [1]float64 }]int{{[1]float64{1}}: 1, {[1]float64{nan}}: 0, {[1]float64{nan}}: 0},
+			strings.Repeat("{[NaN]}=<invalid> ", 2) + "{[1]}=1"},
+		{"complex", map[complex128]int{2: 4, 1i: 1, 1 + 3i: 3, 1 + 2i: 2}, "(0+1i)=1 (1+2i)=2 (1+3i)=3 (2+0i)=4"},
+		{"struct", map[point]int{{2, 1}: 3, {1, 2}: 2, {1, 1}: 1}, "{1 1}=1 {1 2}=2 {2 1}=3"},
+		{"array with the same text", map[[2]string]int{{"a b", "c"}: 2, {"a", "b c"}: 1}, "[a b c]=1 [a b c]=2"},
+		{"unexported fields", map[pair]int{{"x", [2]string{"b"}}: 3, {1, [2]string{"z"}}: 1, {"x", [2]string{"a"}}: 2},
+			"{1 [z ]}=1 {x [a ]}=2 {x [b ]}=3"},
+		{"interface", map[any]int{"b": 5, 1: 2, "1": 3, nil: 1, "a": 4}, "<nil>=1 1=2 1=3 a=4 b=5"},
+		{"pointer", map[*int]int{&ptrs[1]: 2, &ptrs[0]: 1}, fmt.Sprintf("%p=1 %p=2", &ptrs[0], &ptrs[1])},
 	}
 
 	d := NewDumper(WithoutColor(), WithoutHeader(), WithoutTypes())
+	dumpKeys := func(value any) string {
+		var keys []string
+		for _, line := range strings.Split(d.DumpStr(value), "\n") {
+			if key, val, ok := strings.Cut(line, " => "); ok {
+				keys = append(keys, strings.TrimSpace(key)+"="+strings.TrimSpace(val))
+			}
+		}
+		return strings.Join(keys, " ")
+	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			// Go randomizes the map order, so one pass could succeed by chance.
 			for i := 0; i < 20; i++ {
-				var keys []string
-				for _, line := range strings.Split(d.DumpStr(tt.value), "\n") {
-					if key, _, ok := strings.Cut(line, " => "); ok {
-						keys = append(keys, strings.TrimSpace(key))
-					}
-				}
-				assert.Equal(t, tt.want, strings.Join(keys, " "))
+				assert.Equal(t, tt.want, dumpKeys(tt.value))
 			}
 		})
+	}
+
+	t.Run("different types with the same name", func(t *testing.T) {
+		m := map[any]int{point{1, 1}: 1, sameName: 2}
+		want := dumpKeys(m)
+		for i := 0; i < 20; i++ {
+			assert.Equal(t, want, dumpKeys(m))
+		}
+	})
+}
+
+type countingKey struct {
+	n     int
+	calls *int
+}
+
+func (k countingKey) String() string {
+	*k.calls++
+	return strconv.Itoa(k.n)
+}
+
+func TestMapKeyOrderDoesNotCallString(t *testing.T) {
+	calls := 0
+	m := map[countingKey]int{}
+	for i := 0; i < 100; i++ {
+		m[countingKey{i, &calls}] = i
+	}
+
+	for _, maxItems := range []int{0, 1} {
+		calls = 0
+		NewDumper(WithoutColor(), WithoutHeader(), WithMaxItems(maxItems)).DumpStr(m)
+		assert.Equal(t, maxItems, calls, "only shown keys are formatted")
 	}
 }
 

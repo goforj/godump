@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -1079,7 +1080,7 @@ func (d *Dumper) printValue(w io.Writer, v reflect.Value, indent int, state *dum
 		fmt.Fprint(w, "{")
 		fmt.Fprintln(w)
 
-		keys := sortedMapKeys(v)
+		keys := d.sortedMapKeys(v)
 		for i, key := range keys {
 			if i >= d.maxItems {
 				indentPrint(w, indent+1, d.colorize(colorGray, "... (truncated)"))
@@ -1159,26 +1160,83 @@ func (d *Dumper) printValue(w io.Writer, v reflect.Value, indent int, state *dum
 }
 
 // sortedMapKeys returns the map keys in a fixed order, so that equal maps have equal dumps.
-// Numbers are sorted by value, other keys by their text.
-func sortedMapKeys(m reflect.Value) []reflect.Value {
-	keys := m.MapKeys()
-	sort.Slice(keys, func(i, j int) bool {
-		a, b := keys[i], keys[j]
-		switch a.Kind() {
-		case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
-			return a.Int() < b.Int()
-		case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
-			return a.Uint() < b.Uint()
-		case reflect.Float32, reflect.Float64:
-			return a.Float() < b.Float()
-		case reflect.String:
-			return a.String() < b.String()
-		default:
-			// The type separates interface keys with the same text, such as 1 and "1".
-			return fmt.Sprintf("%[1]v %[1]T", a.Interface()) < fmt.Sprintf("%[1]v %[1]T", b.Interface())
-		}
-	})
+// The keys are left unsorted if none of them will be shown.
+func (d *Dumper) sortedMapKeys(v reflect.Value) []reflect.Value {
+	keys := v.MapKeys()
+	if d.maxItems > 0 {
+		sort.Slice(keys, func(i, j int) bool {
+			return compareMapKeys(keys[i], keys[j]) < 0
+		})
+	}
 	return keys
+}
+
+// compareMapKeys orders two map keys of the same type by their underlying values,
+// without calling methods such as String.
+func compareMapKeys(a, b reflect.Value) int {
+	switch a.Kind() {
+	case reflect.Bool:
+		return compareOrdered(!a.Bool() && b.Bool(), a.Bool() && !b.Bool())
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		return compareOrdered(a.Int() < b.Int(), a.Int() > b.Int())
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
+		return compareOrdered(a.Uint() < b.Uint(), a.Uint() > b.Uint())
+	case reflect.Float32, reflect.Float64:
+		return compareFloats(a.Float(), b.Float())
+	case reflect.Complex64, reflect.Complex128:
+		if c := compareFloats(real(a.Complex()), real(b.Complex())); c != 0 {
+			return c
+		}
+		return compareFloats(imag(a.Complex()), imag(b.Complex()))
+	case reflect.String:
+		return compareOrdered(a.String() < b.String(), a.String() > b.String())
+	case reflect.Array:
+		for i := 0; i < a.Len(); i++ {
+			if c := compareMapKeys(a.Index(i), b.Index(i)); c != 0 {
+				return c
+			}
+		}
+		return 0
+	case reflect.Struct:
+		for i := 0; i < a.NumField(); i++ {
+			if c := compareMapKeys(a.Field(i), b.Field(i)); c != 0 {
+				return c
+			}
+		}
+		return 0
+	case reflect.Interface:
+		if a.IsNil() || b.IsNil() {
+			return compareOrdered(a.IsNil() && !b.IsNil(), !a.IsNil() && b.IsNil())
+		}
+		a, b = a.Elem(), b.Elem()
+		if a.Type() == b.Type() {
+			return compareMapKeys(a, b)
+		}
+		if s, t := a.Type().String(), b.Type().String(); s != t {
+			return compareOrdered(s < t, s > t)
+		}
+		// Different types can have the same name.
+		return compareMapKeys(reflect.ValueOf(a.Type()), reflect.ValueOf(b.Type()))
+	default: // pointers and channels
+		return compareOrdered(a.Pointer() < b.Pointer(), a.Pointer() > b.Pointer())
+	}
+}
+
+// compareFloats orders NaN before all other numbers.
+func compareFloats(a, b float64) int {
+	aNaN, bNaN := math.IsNaN(a), math.IsNaN(b)
+	return compareOrdered(a < b || aNaN && !bNaN, a > b || !aNaN && bNaN)
+}
+
+func compareOrdered(less, greater bool) int {
+	switch {
+	case less:
+		return -1
+	case greater:
+		return 1
+	default:
+		return 0
+	}
 }
 
 // printByteSlice retains hex output for byte slices while arrays use indexed output.
