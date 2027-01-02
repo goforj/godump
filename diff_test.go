@@ -54,6 +54,18 @@ func TestDiffHelpers(t *testing.T) {
 	assert.Equal(t, "<nil>", d.typeStringForAny(nil))
 }
 
+func TestDiffStrEqualMaps(t *testing.T) {
+	d := NewDumper(WithoutColor(), WithoutHeader())
+	a := map[string]int{"a": 1, "b": 2, "c": 3, "d": 4, "e": 5}
+	b := map[string]int{"e": 5, "d": 4, "c": 3, "b": 2, "a": 1}
+
+	for i := 0; i < 20; i++ {
+		for _, line := range splitLines(d.DiffStr(a, b)) {
+			assert.True(t, strings.HasPrefix(line, "  "), line)
+		}
+	}
+}
+
 func TestDiffWriterOutput(t *testing.T) {
 	var buf bytes.Buffer
 	d := NewDumper(WithWriter(&buf))

@@ -745,6 +745,39 @@ func TestCustomMaxDepthTruncation(t *testing.T) {
 	assert.NotContains(t, out, "... (max depth)")
 }
 
+func TestMapKeyOrder(t *testing.T) {
+	type point struct{ X, Y int }
+
+	tests := []struct {
+		name  string
+		value any
+		want  string
+	}{
+		{"string", map[string]bool{"d": true, "b": true, "a": true, "c": true}, "a b c d"},
+		{"int", map[int]bool{10: true, 9: true, -1: true, 100: true}, "-1 9 10 100"},
+		{"uint", map[uint8]bool{10: true, 9: true, 0: true, 100: true}, "0 9 10 100"},
+		{"float", map[float64]bool{10: true, 9.5: true, -1: true, 100: true}, "-1 9.5 10 100"},
+		{"struct", map[point]bool{{2, 1}: true, {1, 2}: true, {1, 1}: true}, "{1 1} {1 2} {2 1}"},
+		{"interface", map[any]bool{"b": true, 1: true, "1": true, "a": true}, "1 1 a b"},
+	}
+
+	d := NewDumper(WithoutColor(), WithoutHeader(), WithoutTypes())
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Go randomizes the map order, so one pass could succeed by chance.
+			for i := 0; i < 20; i++ {
+				var keys []string
+				for _, line := range strings.Split(d.DumpStr(tt.value), "\n") {
+					if key, _, ok := strings.Cut(line, " => "); ok {
+						keys = append(keys, strings.TrimSpace(key))
+					}
+				}
+				assert.Equal(t, tt.want, strings.Join(keys, " "))
+			}
+		})
+	}
+}
+
 func TestMapTruncation(t *testing.T) {
 	largeMap := map[int]int{}
 	for i := 0; i < 200; i++ {
